@@ -18,7 +18,7 @@
 ## 1. Installation
 
 ```bash
-git clone https://github.com/bdiakhaby/symInitializer.git    # ou https://gitlab.com/diakhaby/symInitializer.git
+git clone https://github.com/bdiakhaby/symInitializer.git    # ou https://gitlab.com/diakhaby/syminitializer.git
 cd symInitializer
 composer install
 cp .env .env.local

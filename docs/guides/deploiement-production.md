@@ -50,7 +50,7 @@ php -v && php -m | grep -E 'intl|pdo_pgsql|sodium|zip'
 ```bash
 sudo adduser --system --group --home /var/www/syminitializer syminit
 sudo -u syminit git clone https://github.com/bdiakhaby/symInitializer.git /var/www/syminitializer/app
-# ou : https://gitlab.com/diakhaby/symInitializer.git
+# ou : https://gitlab.com/diakhaby/syminitializer.git
 cd /var/www/syminitializer/app
 sudo -u syminit git checkout master
 ```

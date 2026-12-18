@@ -1,7 +1,7 @@
 # symInitializer
 
 [![CI GitHub](https://github.com/bdiakhaby/symInitializer/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/bdiakhaby/symInitializer/actions/workflows/ci.yml)
-[![Pipeline GitLab](https://gitlab.com/diakhaby/symInitializer/badges/master/pipeline.svg)](https://gitlab.com/diakhaby/symInitializer/-/pipelines)
+[![Pipeline GitLab](https://gitlab.com/diakhaby/syminitializer/badges/master/pipeline.svg)](https://gitlab.com/diakhaby/syminitializer/-/pipelines)
 ![Symfony 8.2](https://img.shields.io/badge/Symfony-8.2-000000?logo=symfony)
 ![PHP 8.4 | 8.5](https://img.shields.io/badge/PHP-8.4%20%7C%208.5-777BB4?logo=php&logoColor=white)
 ![PHPStan niveau 8](https://img.shields.io/badge/PHPStan-niveau%208-4F5B93)
@@ -40,7 +40,7 @@ Toutes les commandes de cette partie concernent **la plateforme symInitializer**
 
 ```bash
 git clone https://github.com/bdiakhaby/symInitializer.git
-# ou : git clone https://gitlab.com/diakhaby/symInitializer.git
+# ou : git clone https://gitlab.com/diakhaby/syminitializer.git
 cd symInitializer
 ```
 
@@ -209,7 +209,7 @@ La CI exécute les mêmes commandes avec PHP 8.4 et 8.5, plus un audit des dépe
 
 ## Contribuer
 
-Les contributions sont les bienvenues, sur [GitHub](https://github.com/bdiakhaby/symInitializer) (Pull Request) comme sur [GitLab](https://gitlab.com/diakhaby/symInitializer) (Merge Request), vers `develop` :
+Les contributions sont les bienvenues, sur [GitHub](https://github.com/bdiakhaby/symInitializer) (Pull Request) comme sur [GitLab](https://gitlab.com/diakhaby/syminitializer) (Merge Request), vers `develop` :
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) : workflow, conventions, commandes à lancer ;
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) : code de conduite ;

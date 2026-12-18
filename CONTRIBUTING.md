@@ -1,6 +1,6 @@
 # Contribuer à symInitializer
 
-Merci de votre intérêt ! Toute contribution est la bienvenue : signalement de bug, idée, documentation, correctif, nouveau starter. Ce guide explique comment proposer un changement sur [GitHub](https://github.com/bdiakhaby/symInitializer) (Pull Request) ou [GitLab](https://gitlab.com/diakhaby/symInitializer) (Merge Request).
+Merci de votre intérêt ! Toute contribution est la bienvenue : signalement de bug, idée, documentation, correctif, nouveau starter. Ce guide explique comment proposer un changement sur [GitHub](https://github.com/bdiakhaby/symInitializer) (Pull Request) ou [GitLab](https://gitlab.com/diakhaby/syminitializer) (Merge Request).
 
 Toute participation est soumise au [code de conduite](CODE_OF_CONDUCT.md). Pour une faille de sécurité, **n'ouvrez pas d'issue publique** : suivez [SECURITY.md](SECURITY.md).
 
@@ -18,7 +18,7 @@ Toute participation est soumise au [code de conduite](CODE_OF_CONDUCT.md). Pour 
    git remote add upstream git@github.com:bdiakhaby/symInitializer.git
    ```
 
-   Sur GitLab : forkez https://gitlab.com/diakhaby/symInitializer, puis utilisez `git@gitlab.com:diakhaby/symInitializer.git` comme `upstream`.
+   Sur GitLab : forkez https://gitlab.com/diakhaby/syminitializer, puis utilisez `git@gitlab.com:diakhaby/syminitializer.git` comme `upstream`.
 
 2. Partez d'un `develop` à jour et créez une branche :
 

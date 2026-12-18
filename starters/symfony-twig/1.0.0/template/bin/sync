@@ -1,0 +1,50 @@
+#!/bin/sh
+# -----------------------------------------------------------------------------
+# Synchronise develop et master avec le dépôt distant, en toute sécurité :
+#   vérifie l'état du dépôt, récupère le distant, refuse toute divergence
+#   (aucun écrasement), puis pousse uniquement develop et master.
+# Usage : bin/sync [develop|master]   (par défaut : les deux)
+# -----------------------------------------------------------------------------
+set -u
+branches="${*:-develop master}"
+
+fail() { printf '\033[31m✗\033[0m %s\n' "$1" >&2; exit "${2:-1}"; }
+ok() { printf '\033[32m✓\033[0m %s\n' "$1"; }
+
+git rev-parse --git-dir >/dev/null 2>&1 || fail "pas de dépôt Git."
+git remote get-url origin >/dev/null 2>&1 || fail "aucun dépôt distant « origin » (mode A) : utilisez bin/git-setup --remote <url>."
+[ -z "$(git status --porcelain)" ] || fail "modifications non commitées : commitez ou remisez-les (git stash) avant de synchroniser."
+
+for branch in $branches; do
+    case "$branch" in
+        develop|master) ;;
+        *) fail "« $branch » ne peut pas être publiée : seules develop et master le sont." ;;
+    esac
+done
+
+if ! git fetch --prune origin 2>/dev/null; then
+    fail "dépôt distant injoignable (réseau ou authentification). Réessayez ; rien n'a été modifié." 3
+fi
+
+for branch in $branches; do
+    git show-ref --verify --quiet "refs/heads/$branch" || fail "branche locale $branch absente."
+    if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+        behind=$(git rev-list --count "$branch..origin/$branch")
+        ahead=$(git rev-list --count "origin/$branch..$branch")
+        if [ "$behind" -gt 0 ] && [ "$ahead" -gt 0 ]; then
+            fail "$branch a divergé de origin/$branch ($ahead local, $behind distant) : intégrez origin/$branch (merge) puis relancez."
+        fi
+        if [ "$behind" -gt 0 ]; then
+            fail "$branch est en retard de $behind commit(s) : faites « git switch $branch && git merge --ff-only origin/$branch »."
+        fi
+        if [ "$ahead" -eq 0 ]; then
+            ok "$branch déjà à jour."
+            continue
+        fi
+    fi
+    if git push origin "refs/heads/$branch:refs/heads/$branch"; then
+        ok "$branch publiée."
+    else
+        fail "échec de la publication de $branch (voir le message ci-dessus) ; aucun historique distant n'a été réécrit." 4
+    fi
+done

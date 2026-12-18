@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+{% import '_ui.html.twig' as ui %}
+{% block title %}Tableau de bord{% endblock %}
+{% block body %}
+    <header class="page-header">
+        <div>
+            <div class="eyebrow">Tableau de bord</div>
+            <h1>Démarrer un projet</h1>
+            <p>Choisissez un starter : les réglages recommandés vous mènent au récapitulatif en une étape.</p>
+        </div>
+    </header>
+    <div class="grid grid-2">
+        {% for starter in starters %}
+            <a class="card card-interactive" href="{{ path('generation_wizard_start', {starterId: starter.id}) }}" style="color: inherit; text-decoration: none">
+                <div class="row" style="gap: 16px; flex-wrap: nowrap">
+                    {{ ui.starter_logo(starter.id) }}
+                    <div style="flex: 1; min-width: 0">
+                        <div class="row" style="gap: 8px"><h3 style="font-size: var(--text-base)">{{ starter.name }}</h3><span class="badge badge-accent">v{{ starter.latestVersion }}</span></div>
+                        <p class="small muted" style="margin-top: 4px">{{ starter.summary }}</p>
+                    </div>
+                    {{ ui.icon('arrow-right') }}
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+
+    <section class="section">
+        <div class="section-title"><h2>Projets récents</h2><a href="{{ path('generation_history') }}">Tout l'historique →</a></div>
+        <div class="card card-flush">{{ include('generation/_table.html.twig') }}</div>
+    </section>
+
+    <section class="section">
+        <div class="section-title"><h2>Connexions Git</h2><a href="{{ path('git_account') }}">Gérer →</a></div>
+        <div class="grid grid-2">
+            {% for c in connections %}
+                <div class="card row" style="gap: 14px; padding: 16px 20px">
+                    <span class="provider-logo {{ c.provider }}" style="width: 36px; height: 36px; border-radius: 10px">{{ ui.icon('git') }}</span>
+                    <div style="flex: 1">
+                        <div class="small strong">{{ c.label }}</div>
+                        <div class="xsmall muted">{% if not c.configured %}Non configuré sur la plateforme{% elseif c.connected %}Connecté : {{ c.accountLogin }}{% else %}Facultatif : nécessaire uniquement pour publier (mode B){% endif %}</div>
+                    </div>
+                    {% if not c.configured %}<span class="badge">indisponible</span>
+                    {% elseif c.connected %}<span class="badge badge-success badge-dot">connecté</span>
+                    {% else %}<a class="btn btn-secondary btn-sm" href="{{ path('git_account') }}">Connecter</a>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

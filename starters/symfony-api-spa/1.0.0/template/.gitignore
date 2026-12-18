@@ -1,0 +1,6 @@
+# Monodépôt : chaque projet (backend/, frontend/) a son propre .gitignore.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

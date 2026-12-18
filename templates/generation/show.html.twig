@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+{% import '_ui.html.twig' as ui %}
+{% block title %}Génération {{ generation.request.project.name }}{% endblock %}
+{% block body %}
+    {% set r = generation.request %}
+    <nav class="small muted" aria-label="Fil d'Ariane" style="margin-bottom: 16px"><a href="{{ path('generation_history') }}">Historique</a> / {{ r.project.name }}</nav>
+    <header class="page-header">
+        <div class="row" style="gap: 16px">
+            {{ ui.starter_logo(r.starterId) }}
+            <div>
+                <h1 style="font-size: var(--text-2xl)" class="mono">{{ r.project.package }}</h1>
+                <p style="margin-top: 4px"><span data-starter-name>{{ starter_name(r.starterId, r.starterVersion, r.options) }}</span> v{{ r.starterVersion }} · {{ r.commitMode.label }}</p>
+            </div>
+        </div>
+    </header>
+    <div class="layout-aside">
+        <div>{{ include('generation/_progress.html.twig') }}</div>
+        <aside class="card card-flush sticky">
+            <div class="card-header"><h3>Configuration</h3></div>
+            <div class="card-body stack">
+                <ul class="recap-list">
+                    <li><span class="k">Dépôt</span><span class="v mono">{% if r.remote %}{{ r.remote.provider }} : {{ r.remote.namespace }}/{% endif %}{{ r.project.repositoryName }}</span></li>
+                    {% for key, value in r.options %}
+                        {% set option = starter ? (starter.options[key] ?? null) : null %}
+                        {% if not option or option.isVisible(r.options) %}
+                        <li><span class="k">{{ option ? option.label : key|replace({'_': ' '})|capitalize }}</span><span class="v">{{ option ? option.labelOf(value) : value }}</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    <li><span class="k">Demandée le</span><span class="v">{{ generation.requestedAt|date('d/m/Y H:i') }}</span></li>
+                    <li><span class="k">Tentatives</span><span class="v">{{ generation.attempts }}</span></li>
+                </ul>
+                {% if generation.syncLog|length %}
+                    <div>
+                        <h4 class="small" style="margin-bottom: 8px">Synchronisations</h4>
+                        <ul class="recap-list">
+                            {% for entry in generation.syncLog %}<li><span class="k mono">{{ entry.ref }}</span><span class="v">{{ entry.outcome }}</span></li>{% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+{% endblock %}

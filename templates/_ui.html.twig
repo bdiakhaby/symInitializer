@@ -1,0 +1,124 @@
+{#
+    Composants d'interface réutilisables (design system). Usage :
+        {% import '_ui.html.twig' as ui %}
+        {{ ui.icon('check') }}  {{ ui.tech('PHP 8.4') }}  {{ ui.status(generation.status) }}
+    Documentation : docs/design/design-system.md
+#}
+
+{# Icônes au trait (24×24, currentColor). #}
+{% macro icon(name, class = '') %}
+    {%- set paths = {
+        'arrow-right': '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+        'arrow-left': '<path d="M19 12H5"/><path d="m11 18-6-6 6-6"/>',
+        'check': '<path d="M20 6 9 17l-5-5"/>',
+        'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        'minus': '<path d="M5 12h14"/>',
+        'plus': '<path d="M12 5v14"/><path d="M5 12h14"/>',
+        'chevron-right': '<path d="m9 6 6 6-6 6"/>',
+        'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+        'menu': '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+        'info': '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/>',
+        'alert': '<path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        'check-circle': '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+        'x-circle': '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+        'layers': '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+        'layout': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 9v11"/>',
+        'box': '<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+        'zap': '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+        'shield': '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+        'lock': '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+        'key': '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7"/><path d="m17 6 2.5 2.5"/><path d="m14.5 8.5 2 2"/>',
+        'terminal': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/>',
+        'code': '<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m14 4-4 16"/>',
+        'branch': '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9c0 5-6 4-11.5 8.5"/>',
+        'git': '<circle cx="12" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M12 8v8"/><circle cx="18" cy="12" r="2"/><path d="M16.3 11 13.5 7.5"/>',
+        'download': '<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
+        'upload': '<path d="M12 20V9"/><path d="m7 14 5-5 5 5"/><path d="M5 4h14"/>',
+        'refresh': '<path d="M20 11a8 8 0 0 0-14.7-4.3L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.7 4.3L20 16"/><path d="M20 20v-4h-4"/>',
+        'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'history': '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+        'grid': '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',
+        'home': '<path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/>',
+        'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+        'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+        'logout': '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/>',
+        'settings': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+        'external': '<path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+        'database': '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+        'container': '<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M7.5 5.5v10.5"/><path d="M12 8v13"/><path d="M16.5 5.5v10.5"/>',
+        'sparkles': '<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
+        'cpu': '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+        'test': '<path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+        'workflow': '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/>',
+        'file': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/>',
+        'link': '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+        'unlink': '<path d="m18.8 13.4 1.7-1.7a5 5 0 0 0-7-7l-1.7 1.7"/><path d="m5.2 10.6-1.7 1.7a5 5 0 0 0 7 7l1.7-1.7"/><path d="M8 2v3M2 8h3M16 22v-3M22 16h-3"/>',
+        'cloud': '<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.3 12.5 3.5 3.5 0 0 0 6.5 19h11Z"/>',
+        'folder': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',
+        'activity': '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+        'fingerprint': '<path d="M12 11v3a8 8 0 0 1-1.5 4.7"/><path d="M8.5 7.5A5 5 0 0 1 17 11v1.5"/><path d="M7 11a5 5 0 0 0 0 .5V14a12 12 0 0 1-1 4.7"/><path d="M16.8 16a16 16 0 0 1-1.3 4"/><path d="M4.5 8a9 9 0 0 1 15.3 1.5"/><path d="M4 12.5v1.5"/>',
+    } -%}
+    <svg class="icon {{ class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ (paths[name] ?? paths['info'])|raw }}</svg>
+{%- endmacro %}
+
+{# Logo de l'application. #}
+{% macro brand_mark() %}
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"/><path d="m4 12 8 4.5 8-4.5"/><path d="m4 16.5 8 4.5 8-4.5" opacity=".55"/></svg></span>
+{%- endmacro %}
+
+{# Puce de technologie : monogramme coloré + libellé. #}
+{% macro tech(label) %}
+    {%- set catalog = [
+        ['php', 'PHP', '#6f74b8'], ['symfony', 'Sf', '#111827'], ['twig', 'Tw', '#5f8b20'], ['doctrine', 'Dc', '#e8642c'],
+        ['postgresql', 'Pg', '#336791'], ['mysql', 'My', '#00758f'], ['docker', 'Dk', '#1d8fe1'], ['phpunit', 'Pu', '#3c78a8'],
+        ['phpstan', 'St', '#4a5fc1'], ['stimulus', 'St', '#c0802a'], ['turbo', 'Tb', '#5c3ee6'], ['hotwire', 'Hw', '#c0802a'],
+        ['assetmapper', 'Am', '#0f766e'], ['angular', 'Ng', '#d6002f'], ['react', 'Re', '#0b8fb3'], ['openapi', 'Oa', '#4f8a1c'],
+        ['vitest', 'Vt', '#6e9f18'], ['playwright', 'Pw', '#2c7a3f'], ['typescript', 'Ts', '#2f74c0'], ['github', 'Gh', '#24292f'],
+        ['gitlab', 'Gl', '#e24329'], ['messenger', 'Ms', '#0e7490'], ['vite', 'Vi', '#7c4dff'], ['node', 'No', '#3c873a'],
+    ] -%}
+    {%- set key = label|lower|replace({' ': '', '-': '', '.': ''}) -%}
+    {%- set match = null -%}
+    {%- for entry in catalog -%}{%- if match is null and key starts with entry[0] -%}{%- set match = entry -%}{%- endif -%}{%- endfor -%}
+    {%- set match = match ?? [null, label|slice(0, 2)|title, '#64748b'] -%}
+    {#- Libellé court + détail atténué : « Symfony 8.2 (ou toute version maintenue) — API REST » → « Symfony 8.2 » / « API REST · ou toute version maintenue ». -#}
+    {%- set parts = label|split(' — ') -%}
+    {%- set main = parts|first -%}
+    {%- set details = parts|length > 1 ? [parts|slice(1)|join(' — ')] : [] -%}
+    {%- if ' (' in main -%}
+        {%- set details = [main|split(' (', 2)|last|trim(')')]|merge(details) -%}
+        {%- set main = main|split(' (', 2)|first -%}
+    {%- endif -%}
+    <li class="tech"><span class="tech-dot" style="--tech: {{ match[2] }}" aria-hidden="true"></span><span class="tech-text"><span>{{ main }}</span>{% if details %}<span class="tech-detail">{{ details|reverse|join(' · ') }}</span>{% endif %}</span></li>
+{%- endmacro %}
+
+{# Logo d'un starter (couleurs et icône déterminées par son identifiant). #}
+{% macro starter_logo(id) %}
+    {%- set styles = {
+        'symfony-twig': ['layout', '#cbdfee', '#014aad'],
+        'symfony-api-spa': ['layers', '#014aad', '#ffffff'],
+    } -%}
+    {%- set style = styles[id] ?? ['box', '#cbdfee', '#014aad'] -%}
+    <span class="starter-logo" style="--logo: {{ style[1] }}; --logo-fg: {{ style[2] }}">{{ _self.icon(style[0]) }}</span>
+{%- endmacro %}
+
+{# Badge de statut d'une génération. #}
+{% macro status(status) %}
+    {%- set variant = {pending: '', running: 'badge-accent badge-pulse', succeeded: 'badge-success', failed: 'badge-danger'}[status.value] ?? '' -%}
+    <span class="badge badge-dot {{ variant }}" data-status="{{ status.value }}">{{ status.label }}</span>
+{%- endmacro %}
+
+{# État vide. #}
+{% macro empty(icon, title, text = null, action_label = null, action_url = null) %}
+    <div class="empty">
+        <span class="empty-icon">{{ _self.icon(icon) }}</span>
+        <h3>{{ title }}</h3>
+        {% if text %}<p>{{ text }}</p>{% endif %}
+        {% if action_url %}<a class="btn btn-sm" href="{{ action_url }}">{{ _self.icon('plus') }}{{ action_label }}</a>{% endif %}
+    </div>
+{%- endmacro %}
+
+{# Alerte contextuelle. #}
+{% macro alert(type, content) %}
+    {%- set icons = {success: 'check-circle', warning: 'alert', danger: 'x-circle', error: 'x-circle', info: 'info'} -%}
+    <div class="alert alert-{{ type }}" role="{{ type in ['danger', 'error'] ? 'alert' : 'status' }}">{{ _self.icon(icons[type] ?? 'info') }}<div>{{ content }}</div></div>
+{%- endmacro %}

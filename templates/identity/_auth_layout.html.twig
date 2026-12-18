@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% import '_ui.html.twig' as ui %}
+{% block body_class %}is-auth{% endblock %}
+{% block main %}
+    <div class="auth">
+        <aside class="auth-aside">
+            <div>
+                <h2>Un projet Symfony prêt à coder, en quelques clics.</h2>
+                <p>symInitializer génère un socle propre et testé : vous commencez directement par votre métier.</p>
+            </div>
+            <ul>
+                <li>{{ ui.icon('layers') }}<span>Architecture hexagonale, tests et qualité configurés</span></li>
+                <li>{{ ui.icon('workflow') }}<span>CI/CD GitHub Actions et GitLab CI prêtes</span></li>
+                <li>{{ ui.icon('branch') }}<span>Seules <strong>develop</strong> et <strong>master</strong> sont publiées</span></li>
+                <li>{{ ui.icon('lock') }}<span>Connexion Git par OAuth : aucun mot de passe Git demandé</span></li>
+            </ul>
+        </aside>
+        <div class="auth-main">
+            <div class="auth-card fade-up">{% block auth %}{% endblock %}</div>
+        </div>
+    </div>
+{% endblock %}

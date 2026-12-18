@@ -1,0 +1,22 @@
+id: demo
+version: 1.1.0
+released_at: '2026-06-01T00:00:00+00:00'
+maintained: true
+name: Démo
+summary: Starter de test.
+options:
+  database:
+    label: Base
+    choices: {postgresql: PostgreSQL, mysql: MySQL, none: Aucune}
+    default: postgresql
+  orm:
+    label: ORM
+    choices: {doctrine: Doctrine, none: Aucun}
+    default: doctrine
+constraints:
+  - {when: {orm: doctrine}, require: {database: [postgresql, mysql]}, message: Doctrine exige une base de données.}
+files:
+  - {path: 'config/doctrine/**', include_when: {orm: doctrine}}
+moves:
+  - {from: 'src/Lib.php', to: 'lib/__pascal_case__.php', when: {orm: none}}
+required_files: [README.md, composer.json]

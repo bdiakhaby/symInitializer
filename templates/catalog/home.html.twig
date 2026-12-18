@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+{% import '_ui.html.twig' as ui %}
+{% block title %}Accueil{% endblock %}
+{% block body %}
+    <section class="hero fade-up">
+        <span class="hero-pill"><span class="badge badge-accent">Nouveau</span>Symfony 8.2 · API REST + Angular ou React</span>
+        <h1>Lancez vos projets Symfony sur un socle <span class="gradient-text">prêt pour la production</span>.</h1>
+        <p class="lead">Choisissez un starter, configurez-le en quelques clics, récupérez un dépôt Git propre : architecture hexagonale, tests, CI/CD, Docker. Publication GitHub ou GitLab limitée à <code>develop</code> et <code>master</code>.</p>
+        <div class="hero-actions">
+            <a class="btn btn-lg" href="{{ path(app.user ? 'generation_dashboard' : 'identity_register') }}">{{ app.user ? 'Nouveau projet' : 'Créer mon premier projet' }}{{ ui.icon('arrow-right') }}</a>
+            <a class="btn btn-lg btn-secondary" href="{{ path('catalog_index') }}">Explorer les starters</a>
+        </div>
+        <div class="hero-proof">
+            <span>{{ ui.icon('check') }}Versions figées et reproductibles</span>
+            <span>{{ ui.icon('check') }}Aucun mot de passe Git demandé</span>
+            <span>{{ ui.icon('check') }}Jetons chiffrés au repos</span>
+        </div>
+        <div class="terminal" aria-hidden="true">
+            <div class="terminal-bar"><i></i><i></i><i></i><span>acme/gestion-stock — généré par symInitializer</span></div>
+            <div class="terminal-body">
+<pre><span class="p">$</span> git log --oneline --all
+<span class="hl">a1f3c9e</span> (<span class="ok">develop</span>, <span class="ok">master</span>) Initialisation
+<span class="p">$</span> git push origin feature/stock
+<span class="c">✗ push refusé : feature/stock reste locale.</span>
+<span class="c">  Seules develop et master sont publiées.</span>
+<span class="p">$</span> make test
+<span class="ok">OK</span> <span class="c"># tests au vert dès la génération</span></pre>
+<pre><span class="dir">gestion-stock/</span>
+├── <span class="dir">src/</span>
+│   ├── <span class="dir">Domain/</span>          <span class="c"># métier pur</span>
+│   ├── <span class="dir">Application/</span>     <span class="c"># cas d'usage</span>
+│   ├── <span class="dir">Infrastructure/</span>  <span class="c"># Doctrine…</span>
+│   └── <span class="dir">Presentation/</span>    <span class="c"># HTTP, CLI</span>
+├── <span class="dir">tests/</span>
+├── compose.yaml
+├── .github/workflows/ci.yml
+└── README.md</pre>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title"><h2>Les starters disponibles</h2><a href="{{ path('catalog_index') }}">Tout le catalogue →</a></div>
+        <div class="grid grid-2">
+            {% for starter in starters %}
+                {{ include('catalog/_card.html.twig') }}
+            {% else %}
+                <div class="card">{{ ui.empty('box', 'Aucun starter disponible', 'Le catalogue est vide pour le moment.') }}</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title"><h2>Tout ce qu'il faut, dès le premier commit</h2></div>
+        <div class="grid features">
+            <div class="card feature"><span class="feature-icon">{{ ui.icon('layers') }}</span><h3>Architecture hexagonale</h3><p>Domain, Application, Infrastructure, Presentation : des règles d'architecture vérifiées automatiquement.</p></div>
+            <div class="card feature"><span class="feature-icon">{{ ui.icon('test') }}</span><h3>Tests et qualité</h3><p>PHPUnit, analyse statique et style configurés, une suite verte dès la génération.</p></div>
+            <div class="card feature"><span class="feature-icon">{{ ui.icon('workflow') }}</span><h3>CI/CD GitHub et GitLab</h3><p>Pipelines prêts : installation, tests, sécurité des dépendances, image Docker.</p></div>
+            <div class="card feature"><span class="feature-icon">{{ ui.icon('container') }}</span><h3>Docker ou local</h3><p>Docker Compose avec PostgreSQL ou MySQL, ou installation locale documentée.</p></div>
+            <div class="card feature"><span class="feature-icon">{{ ui.icon('branch') }}</span><h3>Branches maîtrisées</h3><p>Seules <code>develop</code> et <code>master</code> sont publiées ; les branches de travail restent locales.</p></div>
+            <div class="card feature"><span class="feature-icon">{{ ui.icon('fingerprint') }}</span><h3>Reproductible</h3><p>Chaque génération porte une empreinte : mêmes choix, même résultat.</p></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title"><h2>Comment ça marche</h2></div>
+        <div class="grid grid-3">
+            <div class="card step-card"><span class="num">1</span><h3>Choisir</h3><p class="small muted" style="margin-top: 8px">Un starter et sa version, figée et documentée.</p></div>
+            <div class="card step-card"><span class="num">2</span><h3>Configurer</h3><p class="small muted" style="margin-top: 8px">PHP, Symfony, base, Docker, qualité, CI : seules les combinaisons compatibles sont proposées.</p></div>
+            <div class="card step-card"><span class="num">3</span><h3>Générer et publier</h3><p class="small muted" style="margin-top: 8px">Archive avec son dépôt Git, ou publication directe sur GitHub ou GitLab.</p></div>
+        </div>
+    </section>
+
+    {% if not app.user %}
+        <section class="cta-band">
+            <h2>Votre prochain projet démarre en deux minutes.</h2>
+            <p>Créez un compte, choisissez un starter, et commencez à coder sur un socle solide.</p>
+            <div class="hero-actions"><a class="btn btn-lg" href="{{ path('identity_register') }}">Créer un compte{{ ui.icon('arrow-right') }}</a></div>
+        </section>
+    {% endif %}
+{% endblock %}

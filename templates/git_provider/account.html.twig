@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+{% import '_ui.html.twig' as ui %}
+{% block title %}Mon compte{% endblock %}
+{% block body %}
+    <header class="page-header">
+        <div>
+            <div class="eyebrow">Mon compte</div>
+            <h1>Connexions Git</h1>
+            <p>Facultatif : connectez GitHub ou GitLab uniquement si vous voulez que la plateforme publie vos projets (mode B). Compte : <strong>{{ app.user.userIdentifier }}</strong>.</p>
+        </div>
+    </header>
+    <div class="grid grid-2">
+        {% for c in connections %}
+            <div class="card provider-card" data-provider="{{ c.provider }}">
+                <div class="provider-head">
+                    <span class="provider-logo {{ c.provider }}">{{ ui.icon('git') }}</span>
+                    <div style="flex: 1">
+                        <h2 style="font-size: var(--text-lg)">{{ c.label }}</h2>
+                        <p class="xsmall muted">{{ c.provider == 'gitlab' ? 'gitlab.com ou instance auto-hébergée' : 'github.com' }}</p>
+                    </div>
+                    {% if not c.configured %}<span class="badge">non configuré</span>
+                    {% elseif c.connected %}<span class="badge badge-success badge-dot">connecté</span>
+                    {% else %}<span class="badge badge-warning">non connecté</span>{% endif %}
+                </div>
+                {% if not c.configured %}
+                    <p class="small muted">L'administrateur doit renseigner les identifiants de l'application OAuth {{ c.label }} (voir <code>docs/guides/integrations-git.md</code>).</p>
+                {% elseif c.connected %}
+                    <ul class="recap-list">
+                        <li><span class="k">Compte</span><span class="v">{{ c.accountLogin }}</span></li>
+                        <li><span class="k">Autorisations</span><span class="v mono xsmall">{{ c.scopes ?: 'non communiquées' }}</span></li>
+                        <li><span class="k">Connecté le</span><span class="v">{{ c.connectedAt|date('d/m/Y') }}{% if c.expiresAt %} · renouvellement automatique{% endif %}</span></li>
+                    </ul>
+                {% else %}
+                    <p class="small muted">Autorisez symInitializer à créer des dépôts et à y publier <code>master</code> et <code>develop</code>. Vous pourrez révoquer l'accès à tout moment.</p>
+                {% endif %}
+                {% if c.configured %}
+                    <div class="provider-foot">
+                        {% if c.connected %}
+                            <span class="xsmall subtle">Jeton chiffré, jamais affiché</span>
+                            <form method="post" action="{{ path('git_revoke', {id: c.connectionId}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('git-revoke-' ~ c.connectionId) }}">
+                                <button class="btn btn-danger-soft btn-sm" type="submit">{{ ui.icon('unlink') }}Révoquer la connexion</button>
+                            </form>
+                        {% else %}
+                            <span class="xsmall subtle">Connexion OAuth 2.0 sécurisée</span>
+                            <form method="post" action="{{ path('git_connect', {provider: c.provider}) }}" data-turbo="false">
+                                <input type="hidden" name="_token" value="{{ csrf_token('git-connect-' ~ c.provider) }}">
+                                <button class="btn" type="submit">{{ ui.icon('link') }}Connecter {{ c.label }}</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    <section class="section card">
+        <div class="security-note">
+            <div>{{ ui.icon('lock') }}<span>Votre mot de passe Git ne vous est jamais demandé : connexion par OAuth 2.0 avec PKCE.</span></div>
+            <div>{{ ui.icon('key') }}<span>Jetons chiffrés au repos (XChaCha20-Poly1305), limités aux autorisations nécessaires.</span></div>
+            <div>{{ ui.icon('branch') }}<span>Seules <code>develop</code> et <code>master</code> sont publiées ; aucune suppression ni réécriture.</span></div>
+        </div>
+    </section>
+{% endblock %}

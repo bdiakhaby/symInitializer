@@ -1,0 +1,49 @@
+#!/bin/sh
+# -----------------------------------------------------------------------------
+# Applique la configuration Git locale du projet (non versionnée par Git) :
+#   - active les hooks versionnés (.githooks/pre-push) ;
+#   - « git push » sans argument ne propose que develop et master ;
+#   - option --remote <url> : ajoute ou met à jour le dépôt distant « origin ».
+# Exécuté automatiquement après « composer install » ; sans effet hors dépôt Git.
+# -----------------------------------------------------------------------------
+set -eu
+quiet=0
+remote_url=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --quiet) quiet=1 ;;
+        --remote) shift; remote_url="${1:-}" ;;
+        *) echo "Option inconnue : $1" >&2; exit 2 ;;
+    esac
+    shift
+done
+
+say() { [ "$quiet" -eq 1 ] || echo "$@"; }
+
+if ! command -v git >/dev/null 2>&1 || ! git rev-parse --git-dir >/dev/null 2>&1; then
+    say "git-setup : pas de dépôt Git ici, rien à faire."
+    exit 0
+fi
+
+git config core.hooksPath .githooks
+git config push.default nothing
+
+if [ -n "$remote_url" ]; then
+    case "$remote_url" in
+        https://*|git@*|ssh://*|file://*) ;;
+        *) echo "URL de dépôt distant non reconnue : $remote_url" >&2; exit 2 ;;
+    esac
+    if git remote get-url origin >/dev/null 2>&1; then
+        git remote set-url origin "$remote_url"
+    else
+        git remote add origin "$remote_url"
+    fi
+fi
+
+if git remote get-url origin >/dev/null 2>&1; then
+    git config --unset-all remote.origin.push 2>/dev/null || true
+    git config --add remote.origin.push refs/heads/develop:refs/heads/develop
+    git config --add remote.origin.push refs/heads/master:refs/heads/master
+fi
+
+say "git-setup : hooks actifs (.githooks), seules develop et master sont publiables."

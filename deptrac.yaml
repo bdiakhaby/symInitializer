@@ -1,0 +1,55 @@
+# Règles de dépendance de l'architecture hexagonale (docs/conventions.md, ADR 0002).
+deptrac:
+  paths:
+    - ./src
+  exclude_files:
+    - '#.*Kernel\.php$#'
+  layers:
+    - name: Domain
+      collectors:
+        - type: classLike
+          value: '^App\\[A-Za-z]+\\Domain\\.*'
+    - name: Application
+      collectors:
+        - type: classLike
+          value: '^App\\[A-Za-z]+\\Application\\.*'
+    - name: Infrastructure
+      collectors:
+        - type: classLike
+          value: '^App\\[A-Za-z]+\\Infrastructure\\.*'
+    - name: Presentation
+      collectors:
+        - type: classLike
+          value: '^App\\[A-Za-z]+\\Presentation\\.*'
+    # Interfaces standard (PSR) et attributs de configuration purement déclaratifs :
+    # tolérés dans Application, ils n'apportent aucune implémentation technique.
+    - name: Contracts
+      collectors:
+        - type: classLike
+          value: '^Psr\\(Clock|Log)\\.*'
+        - type: classLike
+          value: '^Symfony\\Component\\(DependencyInjection|Messenger)\\Attribute\\.*'
+    - name: Vendor
+      collectors:
+        - type: bool
+          must:
+            - type: classLike
+              value: '^(Symfony|Doctrine|Psr|Twig|Monolog)\\.*'
+          must_not:
+            - type: layer
+              value: Contracts
+  ruleset:
+    Domain: ~
+    Application:
+      - Domain
+      - Contracts
+    Infrastructure:
+      - Domain
+      - Application
+      - Contracts
+      - Vendor
+    Presentation:
+      - Domain
+      - Application
+      - Contracts
+      - Vendor

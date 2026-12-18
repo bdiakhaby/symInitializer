@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Shared\Domain\Model\AuditEntry" table="audit_entry">
+        <indexes>
+            <index columns="occurred_at" name="idx_audit_occurred_at"/>
+        </indexes>
+        <id name="id" type="string" length="36"/>
+        <field name="userId" type="string" length="36" nullable="true"/>
+        <field name="action" type="string" length="100"/>
+        <field name="context" type="json"/>
+        <field name="occurredAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

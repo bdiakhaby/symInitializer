@@ -1,0 +1,12 @@
+id: demo
+version: 1.0.0
+released_at: '2026-01-01T00:00:00+00:00'
+maintained: false
+name: Démo
+summary: Starter de test (ancienne version).
+options:
+  database:
+    label: Base
+    choices: {postgresql: PostgreSQL, mysql: MySQL}
+    default: postgresql
+required_files: [README.md]

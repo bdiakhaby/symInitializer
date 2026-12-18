@@ -1,0 +1,26 @@
+{% import '_ui.html.twig' as ui %}
+<article class="card card-interactive starter-card" data-starter="{{ starter.id }}">
+    <div class="starter-head">
+        {{ ui.starter_logo(starter.id) }}
+        <div>
+            <h3><a href="{{ path('catalog_show', {starterId: starter.id}) }}" style="color: inherit">{{ starter.name }}</a></h3>
+            <div class="meta">
+                <span class="badge badge-accent">v{{ starter.latestVersion }}</span>
+                <span class="xsmall subtle">Publiée le {{ starter.releasedAt|date('d/m/Y') }}</span>
+            </div>
+        </div>
+    </div>
+    <p class="summary">{{ starter.summary }}</p>
+    <div class="block">
+        <span class="block-title">Technologies</span>
+        <ul class="tech-list">{% for tech in starter.technologies|slice(0, 7) %}{{ ui.tech(tech) }}{% endfor %}</ul>
+    </div>
+    <div class="block">
+        <span class="block-title">Inclus</span>
+        <ul class="checklist">{% for feature in starter.features|slice(0, 4) %}<li>{{ feature }}</li>{% endfor %}</ul>
+    </div>
+    <div class="actions">
+        <a class="btn btn-primary-wide" href="{{ path('generation_wizard_start', {starterId: starter.id}) }}">Configurer ce starter{{ ui.icon('arrow-right') }}</a>
+        <a class="btn btn-secondary" href="{{ path('catalog_show', {starterId: starter.id}) }}">Détails</a>
+    </div>
+</article>

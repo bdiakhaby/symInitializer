@@ -1,0 +1,77 @@
+{# Thème de formulaire du design system : champs, choix en cartes, aides et erreurs. #}
+{% use 'form_div_layout.html.twig' %}
+
+{%- block form_start -%}
+    {#- Validation affichée par le serveur (422) et par form_validation_controller, pas par l'infobulle native. -#}
+    {%- set attr = attr|merge({novalidate: 'novalidate'}) -%}
+    {{- parent() -}}
+{%- endblock form_start -%}
+
+{%- block form_row -%}
+    {#- Accessibilité : aide et erreurs reliées au champ, état invalide annoncé. -#}
+    {%- set described = (help is not empty ? [id ~ '_help'] : [])|merge(errors|length > 0 ? [id ~ '_errors'] : []) -%}
+    {%- set widget_attr = {attr: (described is empty ? {} : {'aria-describedby': described|join(' ')})|merge(errors|length > 0 ? {'aria-invalid': 'true'} : {})} -%}
+    {%- set row_class = row_attr.class|default('') ~ ' field' ~ ((not compound or force_error|default(false)) and not valid ? ' has-error' : '') -%}
+    {%- if expanded is defined and expanded -%}
+        <fieldset{% with {attr: row_attr|merge({class: row_class|trim})} %}{{ block('attributes') }}{% endwith %}>
+            <legend class="field-label{{ required ? ' required' }}">{{ label is not same as(false) ? (label is empty ? name|humanize : label|trans(label_translation_parameters, translation_domain)) }}</legend>
+            {{- form_help(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_errors(form) -}}
+        </fieldset>
+    {%- else -%}
+        <div{% with {attr: row_attr|merge({class: row_class|trim})} %}{{ block('attributes') }}{% endwith %}>
+            {{- form_label(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_help(form) -}}
+            {{- form_errors(form) -}}
+        </div>
+    {%- endif -%}
+{%- endblock form_row -%}
+
+{%- block checkbox_row -%}
+    <div class="field">
+        <div class="checkbox-row">
+            {{- form_widget(form) -}}
+            {{- form_label(form) -}}
+        </div>
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock checkbox_row -%}
+
+{%- block choice_widget_expanded -%}
+    {%- set attr = attr|merge({class: ((attr.class|default('')|replace({'choice-list': ''})) ~ ' choice-grid')|trim}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form %}
+            <div class="choice">
+                {{- form_widget(child) -}}
+                {{- form_label(child, null, {translation_domain: choice_translation_domain, required: false}) -}}
+            </div>
+        {% endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}
+
+{%- block form_help -%}
+    {%- if help is not empty -%}
+        <p id="{{ id }}_help" class="help">{{ help|trans(help_translation_parameters, translation_domain) }}</p>
+    {%- endif -%}
+{%- endblock form_help -%}
+
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul class="field-errors" role="alert"{% if id is defined %} id="{{ id }}_errors"{% endif %}>
+            {%- for error in errors -%}
+                <li><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock form_errors -%}
+
+{%- block form_widget_compound -%}
+    <div {{ block('widget_container_attributes') }}{% if form.parent is null %} class="form"{% endif %}>
+        {%- if form is rootform -%}{{ form_errors(form) }}{%- endif -%}
+        {{- block('form_rows') -}}
+        {{- form_rest(form) -}}
+    </div>
+{%- endblock form_widget_compound -%}

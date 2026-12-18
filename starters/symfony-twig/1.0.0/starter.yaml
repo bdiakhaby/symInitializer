@@ -1,0 +1,91 @@
+# Manifeste du starter (ADR-0004). Cette version est immuable une fois publiée.
+id: symfony-twig
+version: 1.0.0
+released_at: '2026-12-17T00:00:00+00:00'
+maintained: true
+name: Symfony + Twig
+summary: Application web Symfony traditionnelle avec rendu serveur.
+description: |
+  Socle d'application web Symfony rendue côté serveur avec Twig, organisé en architecture hexagonale.
+  Socle technique sans code métier : authentification, arborescence hexagonale prête, gestion centralisée
+  des exceptions, des tests unitaires, d'intégration et fonctionnels, les migrations et fixtures,
+  le mode Docker ou installation locale, PostgreSQL ou MySQL, et la CI/CD GitLab et GitHub.
+architecture: Hexagonale — Domain / Application / Infrastructure / Presentation, modules métier indépendants
+technologies:
+  - PHP 8.4 / 8.5
+  - Symfony 8.2 — version au choix
+  - Twig
+  - Doctrine ORM 3 + Migrations
+  - PostgreSQL 17 ou MySQL 8.4
+  - PHPUnit
+  - PHPStan + PHP-CS-Fixer
+  - Docker Compose
+features:
+  - Authentification (Symfony Security, formulaire, CSRF)
+  - Arborescence hexagonale prête et test d'architecture des couches
+  - Mapping Doctrine XML (domaine sans dépendance au framework)
+  - Gestion centralisée des exceptions métier
+  - Tests unitaires, cas d'utilisation, intégration, fonctionnels, sécurité
+  - Migrations portables et fixtures
+  - Health check /health
+  - Docker (PHP-FPM, nginx, base) ou installation locale
+  - CI/CD GitHub Actions et GitLab CI
+  - "Hook pre-push : seules develop et master sont publiées"
+
+options:
+  php_version:
+    label: Version PHP
+    choices: {'8.4': 'PHP 8.4', '8.5': 'PHP 8.5'}
+    default: '8.4'
+  symfony_version:
+    label: Version Symfony
+    group: essential
+    releases: symfony
+    help: Seules les versions encore maintenues sont proposées ; la dernière stable est présélectionnée.
+    # Versions testées avec ce starter (génération + installation + tests, PHP 8.4 et 8.5) ;
+    # la plateforme n'affiche que celles encore maintenues (symfony.com/releases.json).
+    # 6.4 LTS non proposée : la configuration du starter (recettes Flex) exige Symfony >= 7.4.
+    choices: {'8.2': 'Symfony 8.2', '8.1': 'Symfony 8.1', '7.4': 'Symfony 7.4 LTS'}
+    default: '8.2'
+  database:
+    label: Base de données
+    choices: {postgresql: PostgreSQL 17, mysql: MySQL 8.4}
+    default: postgresql
+  containerization:
+    label: Conteneurisation
+    choices: {docker: 'Docker + Docker Compose', none: 'Sans Docker (installation locale)'}
+    default: docker
+  quality:
+    label: Configuration des tests et de la qualité
+    help: La suite PHPUnit est toujours incluse.
+    choices: {full: 'PHPUnit + PHPStan + PHP-CS-Fixer', minimal: 'PHPUnit uniquement'}
+    default: full
+  ci:
+    label: Configuration CI/CD
+    choices: {both: 'GitHub Actions et GitLab CI', github: 'GitHub Actions', gitlab: 'GitLab CI', none: 'Aucune'}
+    default: both
+
+constraints: []
+
+files:
+  - {path: 'Dockerfile.tpl', include_when: {containerization: docker}}
+  - {path: 'compose.yaml.tpl', include_when: {containerization: docker}}
+  - {path: '.dockerignore', include_when: {containerization: docker}}
+  - {path: 'docker/**', include_when: {containerization: docker}}
+  - {path: 'docker/mysql/**', include_when: {database: mysql}}
+  - {path: '.github/**', include_when: {ci: [github, both]}}
+  - {path: '.gitlab-ci.yml.tpl', include_when: {ci: [gitlab, both]}}
+  - {path: 'phpstan.dist.neon', include_when: {quality: full}}
+  - {path: '.php-cs-fixer.dist.php', include_when: {quality: full}}
+  - {path: 'tests/object-manager.php', include_when: {quality: full}}
+
+required_files:
+  - README.md
+  - composer.json
+  - .env
+  - .githooks/pre-push
+  - bin/git-setup
+  - bin/sync
+  - phpunit.dist.xml
+  - docs/technique.md
+  - migrations/Version20261217000000.php

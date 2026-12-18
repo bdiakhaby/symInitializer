@@ -1,0 +1,13 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    # API sans état : aucune session.
+    session: false
+    trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
+    serializer:
+        default_context:
+            # Dates au format ISO 8601 (RFC 3339).
+            datetime_format: 'Y-m-d\TH:i:sP'
+
+when@test:
+    framework:
+        test: true

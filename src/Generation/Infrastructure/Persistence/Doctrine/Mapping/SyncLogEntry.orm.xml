@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Generation\Domain\Model\SyncLogEntry" table="sync_log_entry">
+        <indexes>
+            <index columns="generation_id" name="idx_sync_generation"/>
+            <index columns="owner_id,occurred_at" name="idx_sync_owner"/>
+        </indexes>
+        <id name="id" type="string" length="36"/>
+        <field name="generationId" type="string" length="36"/>
+        <field name="ownerId" type="string" length="36"/>
+        <field name="repository" type="string" length="255"/>
+        <field name="ref" type="string" length="100"/>
+        <field name="outcome" type="string" length="20"/>
+        <field name="message" type="text"/>
+        <field name="occurredAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

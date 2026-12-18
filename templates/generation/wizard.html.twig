@@ -1,0 +1,223 @@
+{% extends 'base.html.twig' %}
+{% import '_ui.html.twig' as ui %}
+{% block title %}Configurer {{ draft.options is defined ? card.manifest.displayName(draft.options) : card.name }}{% endblock %}
+{% block body %}
+    {% set step_keys = steps|keys %}
+    {% set current_index = 0 %}
+    {% for key in step_keys %}{% if key == step %}{% set current_index = loop.index0 %}{% endif %}{% endfor %}
+    {% set manifest = card.manifest %}
+    {% set known = manifest.defaults|merge(draft.options ?? {}) %}
+
+    <div data-controller="live-choice" data-live-choice-names-value="{{ manifest.namesByChoice|json_encode }}" data-live-choice-name-option-value="{{ manifest.nameOption }}">
+
+    <header class="page-header">
+        <div class="row" style="gap: 16px; align-items: center">
+            {{ ui.starter_logo(card.id) }}
+            <div>
+                <div class="eyebrow">Nouveau projet · étape {{ current_index + 1 }} sur {{ steps|length }}</div>
+                <h1 style="font-size: var(--text-2xl)" data-live-choice-target="name">{{ draft.options is defined ? card.manifest.displayName(draft.options) : card.name }}</h1>
+            </div>
+        </div>
+        <div class="actions">
+            <a class="btn btn-ghost btn-sm" href="{{ path('generation_wizard_start', {starterId: card.id, reset: 1}) }}">{{ ui.icon('refresh') }}Recommencer</a>
+        </div>
+    </header>
+
+    <ol class="wizard-progress" aria-label="Étapes">
+        {% for key, label in steps %}
+            {% set done = loop.index0 < current_index or (key != step and state.isCompleted(key)) %}
+            <li class="{{ key == step ? 'is-current' : (done ? 'is-done') }}" {{ key == step ? 'aria-current="step"' }}>
+                <span class="dot">{% if done and key != step %}{{ ui.icon('check') }}{% else %}{{ loop.index }}{% endif %}</span>
+                <span class="label">{{ label }}</span>
+            </li>
+        {% endfor %}
+    </ol>
+
+    <div class="layout-aside">
+        <section class="card">
+            {% if step == 'project' %}
+                <div class="form-section-title">
+                    <h2>Votre projet</h2>
+                    <p class="small muted">Nommez le projet et choisissez vos versions : la dernière version stable est présélectionnée.</p>
+                </div>
+                {{ form_start(form, {attr: {class: 'form', 'data-controller': 'visibility'}}) }}
+                    {{ form_errors(form) }}
+                    <div class="grid grid-2" style="gap: 20px">
+                        {{ form_row(form.name, {attr: {placeholder: 'gestion-stock', autofocus: true}}) }}
+                        {{ form_row(form.vendor, {attr: {placeholder: 'acme'}}) }}
+                    </div>
+                    {% for field in form.stack %}{{ form_row(field) }}{% endfor %}
+                    {% do form.stack.setRendered %}
+                    <details class="advanced" {{ (form.description.vars.errors|length or form.repository.vars.errors|length) ? 'open' }}>
+                        <summary class="small strong">{{ ui.icon('chevron-right', 'icon-sm') }}Options avancées <span class="subtle" style="font-weight: 400">— description, nom du dépôt, version du starter</span></summary>
+                        <div class="form" style="margin-top: 16px">
+                            {{ form_row(form.description, {attr: {rows: 3, placeholder: 'Une phrase pour décrire le projet (README, composer.json).'}}) }}
+                            <div class="grid grid-2" style="gap: 20px">
+                                {{ form_row(form.repository) }}
+                                {{ form_row(form.version) }}
+                            </div>
+                        </div>
+                    </details>
+                    {{ form_rest(form) }}
+                    <div class="quick-path">
+                        <div>
+                            <strong class="small">Le plus rapide : réglages recommandés</strong>
+                            <p class="xsmall muted">Les versions choisies ci-dessus, les autres options par défaut et l'archive Git locale (mode A). Vous vérifiez tout au récapitulatif.</p>
+                        </div>
+                        <button class="btn" type="submit" name="quick" value="1">{{ ui.icon('zap') }}Réglages recommandés</button>
+                    </div>
+                    <div class="form-actions">
+                        <span class="xsmall subtle">Ou personnalisez chaque option :</span>
+                        <div class="end"><button class="btn btn-secondary" type="submit">Continuer{{ ui.icon('arrow-right') }}</button></div>
+                    </div>
+                {{ form_end(form) }}
+
+            {% elseif step == 'options' %}
+                <div class="form-section-title">
+                    <h2>Options techniques</h2>
+                    <p class="small muted">Les réglages recommandés sont présélectionnés. Seules les combinaisons compatibles sont acceptées.</p>
+                </div>
+                {{ form_start(form, {attr: {class: 'form', 'data-controller': 'visibility'}}) }}
+                    {{ form_widget(form) }}
+                    {% if constraints|length %}
+                        {{ ui.alert('info', 'Règles de compatibilité : ' ~ constraints|map(rule => rule.message)|join(' · ')) }}
+                    {% endif %}
+                    <div class="form-actions">
+                        <a class="btn btn-ghost" href="{{ path('generation_wizard_project', {starterId: card.id}) }}">{{ ui.icon('arrow-left') }}Retour</a>
+                        <div class="end"><button class="btn" type="submit">Continuer{{ ui.icon('arrow-right') }}</button></div>
+                    </div>
+                {{ form_end(form) }}
+
+            {% elseif step == 'git' %}
+                <div class="form-section-title">
+                    <h2>Stratégie Git</h2>
+                    <p class="small muted">Dans les deux cas, le projet est un dépôt Git avec <code>master</code> et <code>develop</code>.</p>
+                </div>
+                <div class="mode-explainer" style="margin-bottom: 24px">
+                    <div class="card"><h4>{{ ui.icon('download', 'icon-sm') }}Mode A · archive locale</h4><p>Vous téléchargez le dépôt initialisé, sans dépôt distant. Recommandé pour démarrer.</p></div>
+                    <div class="card"><h4>{{ ui.icon('cloud', 'icon-sm') }}Mode B · GitHub ou GitLab</h4><p>La plateforme publie <code>master</code> et <code>develop</code> sur votre dépôt. Les branches <code>feature/*</code>, <code>fix/*</code>… restent locales.</p></div>
+                </div>
+                {{ form_start(form, {attr: {class: 'form'}}) }}
+                    {{ form_widget(form) }}
+                    {% set connected = connections|filter(c => c.connected and c.configured) %}
+                    {% if connected is empty %}
+                        <p class="small muted">Aucun compte Git connecté : <a href="{{ path('git_account') }}">connecter GitHub ou GitLab</a> pour utiliser le mode B.</p>
+                    {% endif %}
+                    <div class="form-actions">
+                        <a class="btn btn-ghost" href="{{ path('generation_wizard_options', {starterId: card.id}) }}">{{ ui.icon('arrow-left') }}Retour</a>
+                        <div class="end"><button class="btn" type="submit">Continuer{{ ui.icon('arrow-right') }}</button></div>
+                    </div>
+                {{ form_end(form) }}
+
+            {% elseif step == 'repository' %}
+                <div class="form-section-title">
+                    <h2>Dépôt de destination</h2>
+                    <p class="small muted">Créez un dépôt ou utilisez un dépôt existant et vide de <code>develop</code>.</p>
+                </div>
+                {% if api_error %}<div style="margin-bottom: 20px">{{ ui.alert('danger', api_error) }}</div>{% endif %}
+                {{ form_start(form, {attr: {class: 'form'}}) }}
+                    {{ form_widget(form) }}
+                    <div class="form-actions">
+                        <a class="btn btn-ghost" href="{{ path('generation_wizard_git', {starterId: card.id}) }}">{{ ui.icon('arrow-left') }}Retour</a>
+                        <div class="end"><button class="btn" type="submit">Continuer{{ ui.icon('arrow-right') }}</button></div>
+                    </div>
+                {{ form_end(form) }}
+                {% if namespaces|length %}
+                    <hr>
+                    <div class="spread" style="margin-bottom: 12px">
+                        <h3 style="font-size: var(--text-base)">Dépôts accessibles en écriture</h3>
+                        <nav class="segmented" aria-label="Espace">
+                            {% for label, path in namespaces %}<a href="?namespace={{ path|url_encode }}" aria-current="{{ path == selected_namespace ? 'true' : 'false' }}">{{ path }}</a>{% endfor %}
+                        </nav>
+                    </div>
+                    <div class="card card-flush" style="box-shadow: none">
+                        <table class="table">
+                            <thead><tr><th>Dépôt</th><th>Visibilité</th><th class="hide-sm">Utilisation</th></tr></thead>
+                            <tbody>
+                            {% for repo in repositories %}
+                                <tr><td class="primary"><a href="{{ repo.webUrl }}" rel="noopener" target="_blank">{{ repo.fullPath }}</a></td><td><span class="badge">{{ repo.private ? 'privé' : 'public' }}</span></td><td class="xsmall muted hide-sm">Saisissez « {{ repo.name }} » et choisissez « dépôt existant ».</td></tr>
+                            {% else %}
+                                <tr><td colspan="3">{{ ui.empty('folder', 'Aucun dépôt dans cet espace', 'Choisissez « créer un dépôt » ci-dessus.') }}</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+
+            {% elseif step == 'recap' %}
+                <div class="form-section-title">
+                    <h2>Vérifiez et générez</h2>
+                    <p class="small muted">Ces choix et la version du starter forment l'empreinte de reproductibilité du projet.</p>
+                </div>
+                {% if error %}<div style="margin-bottom: 20px">{{ ui.alert('danger', error) }}</div>{% endif %}
+                <div class="stack">
+                    <div>
+                        <h3 class="xsmall subtle" style="text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px">Projet</h3>
+                        <table class="table table-kv"><tbody>
+                            <tr><th>Starter</th><td class="strong" data-starter-name>{{ starter.displayName(command.options) }}</td></tr>
+                            <tr><th>Version du starter</th><td><span class="badge badge-accent">v{{ starter.version }}</span></td></tr>
+                            <tr><th>Nom</th><td class="strong">{{ command.projectName }}</td></tr>
+                            <tr><th>Package Composer</th><td class="mono">{{ command.vendor }}/{{ command.projectName }}</td></tr>
+                            <tr><th>Description</th><td>{{ command.description ?: '—' }}</td></tr>
+                            <tr><th>Dépôt(s)</th><td class="mono">{{ repository_names|join(', ') }}</td></tr>
+                        </tbody></table>
+                    </div>
+                    <div>
+                        <div class="spread" style="margin-bottom: 4px">
+                            <h3 class="xsmall subtle" style="text-transform: uppercase; letter-spacing: .06em">Options techniques</h3>
+                            <a class="xsmall" href="{{ path('generation_wizard_options', {starterId: card.id}) }}">Modifier</a>
+                        </div>
+                        <table class="table table-kv"><tbody>
+                            {% for key, option in starter.visibleOptions(command.options) %}
+                                <tr><th>{{ option.label }}</th><td>{{ option.labelOf(command.options[key] ?? option.default) }}</td></tr>
+                            {% endfor %}
+                        </tbody></table>
+                    </div>
+                    <div>
+                        <div class="spread" style="margin-bottom: 8px">
+                            <h3 class="xsmall subtle" style="text-transform: uppercase; letter-spacing: .06em">Publication</h3>
+                            <a class="xsmall" href="{{ path('generation_wizard_git', {starterId: card.id}) }}">Modifier</a>
+                        </div>
+                        <p class="small strong" style="margin-bottom: 8px">{{ mode.label }}</p>
+                        {% if destination|length %}
+                            <div class="stack-sm">
+                                {% for d in destination %}
+                                    <div class="destination {{ d.ok ? 'ok' : 'ko' }}">{{ ui.icon(d.ok ? 'check-circle' : 'x-circle') }}<div><span class="badge {{ d.ok ? 'badge-success' : 'badge-danger' }}">{{ d.ok ? 'OK' : 'Bloquant' }}</span> <span class="mono">{{ d.name }}</span><div class="xsmall muted" style="margin-top: 4px">{{ d.message }}</div></div></div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="small muted">Aucune opération distante : le projet sera livré sous forme d'archive contenant son dépôt Git.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <form method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('wizard-confirm-' ~ card.id) }}">
+                    <div class="form-actions">
+                        <a class="btn btn-ghost" href="{{ path(state.isRemote ? 'generation_wizard_repository' : 'generation_wizard_git', {starterId: card.id}) }}">{{ ui.icon('arrow-left') }}Retour</a>
+                        <div class="end"><button class="btn btn-lg" type="submit" {{ error ? 'disabled' }}>{{ ui.icon('sparkles') }}Générer le projet</button></div>
+                    </div>
+                </form>
+            {% endif %}
+        </section>
+
+        <aside class="card card-flush recap-aside sticky" aria-label="Récapitulatif de vos choix">
+            <div class="card-header"><h3>Vos choix</h3><span class="xsmall subtle">en italique : par défaut</span></div>
+            <div class="card-body stack">
+                <div class="recap-starter">
+                    {{ ui.starter_logo(card.id) }}
+                    <div><div class="small strong" data-live-choice-target="name">{{ draft.options is defined ? card.manifest.displayName(draft.options) : card.name }}</div><div class="xsmall subtle">v{{ draft.version ?? card.latestVersion }}</div></div>
+                </div>
+                <ul class="recap-list">
+                    <li><span class="k">Projet</span>{% if draft.project.name is defined %}<span class="v mono">{{ draft.project.vendor }}/{{ draft.project.name }}</span>{% else %}<span class="v pending">à renseigner</span>{% endif %}</li>
+                    {# À l'étape 1, on rend aussi les lignes masquées : elles s'affichent en direct si le choix change. #}
+                    {% for key, option in (step == 'project' ? manifest.options : manifest.visibleOptions(known)) %}
+                        {% set value = draft.options[key] ?? null %}
+                        <li data-live-choice-target="row" data-option="{{ key }}" data-value="{{ known[key] ?? option.default }}" data-labels="{{ option.choices|json_encode(constant('JSON_FORCE_OBJECT')) }}"{% if option.visibleWhen %} data-visible-when="{{ option.visibleWhen.expected|json_encode }}"{% endif %}{% if not option.isVisible(known) %} hidden{% endif %}><span class="k">{{ option.label }}</span>{% if value is not null %}<span class="v">{{ option.labelOf(value) }}</span>{% else %}<span class="v pending">{{ option.labelOf(option.default) }}</span>{% endif %}</li>
+                    {% endfor %}
+                    <li><span class="k">Publication</span>{% if state.isCompleted('git') %}<span class="v">{{ state.isRemote ? 'Mode B · ' ~ draft.git.provider|capitalize : 'Mode A · archive locale' }}</span>{% else %}<span class="v pending">Mode A (par défaut)</span>{% endif %}</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+    </div>
+{% endblock %}

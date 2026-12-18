@@ -1,0 +1,51 @@
+# Paramètres et câblage de la plateforme. Les ports (interfaces) sont liés à leurs
+# adaptateurs par l'autowiring : une seule implémentation par port.
+imports:
+    - { resource: symfony_releases.yaml }
+    - { resource: frontend_releases.yaml }
+
+parameters:
+    symi.starters_dir: '%kernel.project_dir%/starters'
+    symi.readme_template: '%kernel.project_dir%/starters/_shared/README_template_projet.md'
+    symi.workspace_dir: '%env(resolve:SYMI_WORKSPACE_DIR)%'
+    symi.git_binary: 'git'
+    symi.git_timeout: 120
+    # file:// autorisé uniquement en test (dépôts distants simulés), jamais en production.
+    symi.git_allow_file_remotes: '%env(bool:default::SYMI_GIT_ALLOW_FILE_REMOTES)%'
+    symi.generation.max_files: 5000
+    symi.generation.max_bytes: 52428800
+    symi.generation.max_active_per_user: 1
+    symi.generation.max_per_day: 20
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    _instanceof:
+        App\GitProvider\Application\Port\OAuthProvider:
+            tags: ['symi.oauth_provider']
+        App\GitProvider\Application\Port\RepositoryHostingClient:
+            tags: ['symi.repository_hosting']
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/*/Domain/Model/'
+            - '../src/*/Domain/Exception/'
+            - '../src/*/Application/Command/*.php'
+            - '../src/*/Application/Query/*View.php'
+            - '../src/Generation/Application/Port/{GitCredentials,PreparedRemote}.php'
+            - '../src/Generation/Application/Engine/{GeneratedProject,GenerationOutcome,StepFailed,NullStepListener}.php'
+
+    # Catalogue : manifestes YAML filtrés par les versions Symfony maintenues.
+    App\Catalog\Domain\Port\StarterCatalog: '@App\Catalog\Infrastructure\SymfonyReleases\MaintainedVersionsStarterCatalog'
+
+    # Les handlers sont des services même si les messages de commande ne le sont pas.
+    App\Identity\Application\Command\:
+        resource: '../src/Identity/Application/Command/*Handler.php'
+    App\Generation\Application\Command\:
+        resource: '../src/Generation/Application/Command/*Handler.php'
+    App\GitProvider\Application\Command\:
+        resource: '../src/GitProvider/Application/Command/*Handler.php'

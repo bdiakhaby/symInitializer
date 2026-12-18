@@ -1,0 +1,16 @@
+framework:
+    rate_limiter:
+        # Connexion à l'API : 20 tentatives par adresse IP et 5 par couple compte + IP sur 15 minutes,
+        # 50 par compte toutes adresses confondues sur une heure.
+        api_login_ip:
+            policy: sliding_window
+            limit: 20
+            interval: '15 minutes'
+        api_login_account:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'
+        api_login_account_global:
+            policy: sliding_window
+            limit: 50
+            interval: '1 hour'

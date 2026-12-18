@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% import '_ui.html.twig' as ui %}
+{% block title %}Action impossible{% endblock %}
+{% block body %}
+    <div class="card page-narrow" style="margin: 40px auto; text-align: center; padding: 48px 32px">
+        <span class="status-icon is-failed" style="margin: 0 auto 20px">{{ ui.icon('alert', 'icon-lg') }}</span>
+        <h1 style="font-size: var(--text-2xl)">Action impossible</h1>
+        <p class="muted" style="margin: 12px auto 28px; max-width: 520px">{{ message }}</p>
+        <div class="row" style="justify-content: center">
+            {% if back %}<a class="btn btn-secondary" href="{{ back }}">{{ ui.icon('arrow-left') }}Revenir en arrière</a>{% endif %}
+            <a class="btn" href="{{ path('catalog_home') }}">Accueil</a>
+        </div>
+    </div>
+{% endblock %}

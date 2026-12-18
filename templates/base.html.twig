@@ -1,0 +1,78 @@
+{% import '_ui.html.twig' as ui %}
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
+        <title>{% block title %}symInitializer{% endblock %} · symInitializer</title>
+        <meta name="description" content="Générez des projets Symfony standardisés, testés et prêts pour la production.">
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23014aad'/%3E%3Cpath d='m16 8 8 4.5-8 4.5-8-4.5 8-4.5Zm-8 8.5 8 4.5 8-4.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+    </head>
+    {% set route = app.current_route %}
+    <body class="{% block body_class %}{% endblock %}" data-controller="form-validation" data-action="submit->form-validation#check">
+        <a class="skip-link btn btn-sm" href="#contenu">Aller au contenu</a>
+        <header class="topbar" data-controller="nav">
+            <div class="container">
+                <a class="brand" href="{{ path('catalog_home') }}" aria-label="symInitializer, accueil">{{ ui.brand_mark() }}<span>sym<b>Initializer</b></span></a>
+                <nav class="nav" id="navigation" aria-label="Navigation principale">
+                    <a href="{{ path('catalog_index') }}" {{ route in ['catalog_index', 'catalog_show'] ? 'aria-current="page"' }}>{{ ui.icon('grid', 'icon-sm') }}Starters</a>
+                    {% if is_granted('ROLE_USER') %}
+                        <a href="{{ path('generation_dashboard') }}" {{ route == 'generation_dashboard' ? 'aria-current="page"' }}>{{ ui.icon('home', 'icon-sm') }}Tableau de bord</a>
+                        <a href="{{ path('generation_history') }}" {{ route in ['generation_history', 'generation_show'] ? 'aria-current="page"' }}>{{ ui.icon('history', 'icon-sm') }}Historique</a>
+                        <a href="{{ path('git_account') }}" {{ route == 'git_account' ? 'aria-current="page"' }}>{{ ui.icon('git', 'icon-sm') }}Connexions Git</a>
+                    {% endif %}
+                    {% if not app.user %}
+                        <a class="mobile-only" href="{{ path('identity_login') }}">{{ ui.icon('user', 'icon-sm') }}Connexion</a>
+                    {% endif %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('identity_admin_users') }}" {{ route starts with 'identity_admin' ? 'aria-current="page"' }}>{{ ui.icon('users', 'icon-sm') }}Administration</a>
+                    {% endif %}
+                </nav>
+                <div class="nav-right">
+                    {% if app.user %}
+                        <a class="btn btn-sm hide-mobile" href="{{ path('catalog_index') }}">{{ ui.icon('plus') }}Nouveau projet</a>
+                        <details class="user-menu">
+                            <summary aria-label="Menu du compte"><span class="avatar">{{ app.user.userIdentifier|slice(0, 2) }}</span>{{ ui.icon('chevron-down', 'icon-sm') }}</summary>
+                            <div class="menu">
+                                <div class="menu-header"><div class="small strong truncate">{{ app.user.userIdentifier }}</div><div class="xsmall muted">{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Développeur' }}</div></div>
+                                <a href="{{ path('git_account') }}">{{ ui.icon('settings') }}Mon compte et connexions Git</a>
+                                <a href="{{ path('generation_history') }}">{{ ui.icon('history') }}Historique</a>
+                                <a href="{{ logout_path() }}">{{ ui.icon('logout') }}Déconnexion</a>
+                            </div>
+                        </details>
+                    {% else %}
+                        <a class="btn btn-ghost btn-sm hide-mobile" href="{{ path('identity_login') }}">Connexion</a>
+                        <a class="btn btn-sm" href="{{ path('identity_register') }}">Créer un compte</a>
+                    {% endif %}
+                    <button class="btn btn-ghost btn-sm nav-toggle" type="button" data-nav-target="button" data-action="nav#toggle" aria-controls="navigation" aria-expanded="false" aria-label="Ouvrir le menu">{{ ui.icon('menu') }}</button>
+                </div>
+            </div>
+        </header>
+        <main id="contenu" class="page">
+            <div class="toasts" aria-live="polite">
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        {% set icons = {success: 'check-circle', warning: 'alert', error: 'x-circle', danger: 'x-circle'} %}
+                        <div class="toast toast-{{ type }} flash-{{ type }}" role="{{ type in ['error', 'danger'] ? 'alert' : 'status' }}" data-controller="toast" data-toast-timeout-value="{{ type in ['error', 'danger'] ? 0 : 6000 }}">
+                            {{ ui.icon(icons[type] ?? 'info') }}<div>{{ message }}</div>
+                            <button type="button" data-action="toast#close" aria-label="Fermer la notification">{{ ui.icon('x', 'icon-sm') }}</button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% block main %}
+                <div class="container">{% block body %}{% endblock %}</div>
+            {% endblock %}
+        </main>
+        <footer class="footer">
+            <div class="container">
+                <span>© {{ 'now'|date('Y') }} symInitializer — starters Symfony standardisés</span>
+                <a href="{{ path('shared_health') }}"><span class="status-dot" aria-hidden="true"></span>État du service</a>
+            </div>
+        </footer>
+    </body>
+</html>

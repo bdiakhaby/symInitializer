@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+{% import '_ui.html.twig' as ui %}
+{% block title %}Historique{% endblock %}
+{% block body %}
+    <header class="page-header">
+        <div>
+            <div class="eyebrow">Historique</div>
+            <h1>Projets générés</h1>
+            <p>Retrouvez vos générations, leur configuration et leurs archives.</p>
+        </div>
+        <div class="actions"><a class="btn" href="{{ path('catalog_index') }}">{{ ui.icon('plus') }}Nouveau projet</a></div>
+    </header>
+    <div class="card card-flush">{{ include('generation/_table.html.twig') }}</div>
+
+    {% if sync_log|length %}
+        <section class="section">
+            <div class="section-title"><h2>Synchronisations distantes</h2></div>
+            <div class="card card-flush">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Date</th><th>Dépôt</th><th>Branches</th><th>Résultat</th><th class="hide-sm">Détail</th></tr></thead>
+                        <tbody>
+                        {% for entry in sync_log %}
+                            <tr>
+                                <td class="muted">{{ entry.occurredAt|date('d/m/Y H:i') }}</td>
+                                <td class="break"><a href="{{ entry.repository }}" target="_blank" rel="noopener">{{ entry.repository|replace({'https://': ''}) }}</a></td>
+                                <td class="mono">{{ entry.ref }}</td>
+                                <td><span class="badge {{ entry.outcome in ['ok', 'success', 'accepted', 'pushed'] ? 'badge-success' : '' }}">{{ entry.outcome }}</span></td>
+                                <td class="xsmall muted hide-sm">{{ entry.message }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

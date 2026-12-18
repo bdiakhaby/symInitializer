@@ -1,0 +1,7 @@
+# Twig ne sert qu'à l'interface Swagger de la documentation (/api/doc).
+twig:
+    file_name_pattern: '*.twig'
+
+when@test:
+    twig:
+        strict_variables: true

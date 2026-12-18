@@ -1,0 +1,51 @@
+name: Signaler un bug
+description: Un comportement inattendu de la plateforme ou d'un projet généré.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème.
+        **Faille de sécurité ?** N'ouvrez pas d'issue publique : suivez SECURITY.md.
+  - type: dropdown
+    id: zone
+    attributes:
+      label: Partie concernée
+      options:
+        - Plateforme (interface, comptes, assistant)
+        - Génération (moteur, vérification de cohérence)
+        - Connexion ou publication GitHub / GitLab
+        - Projet généré, starter « Symfony + Twig »
+        - Projet généré, starter « Symfony API + Angular / React »
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Qu'avez-vous observé ? Qu'attendiez-vous ?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Choisir le starter …
+        2. Options …
+        3. Cliquer sur …
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration
+      description: "Version de symInitializer ou commit, versions Symfony / PHP / Angular / React choisies, mode A ou B, système, Docker ou non."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages d'erreur ou journaux
+      description: Masquez tout jeton, mot de passe ou adresse e-mail.
+      render: text

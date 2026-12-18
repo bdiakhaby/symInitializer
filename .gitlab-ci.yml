@@ -1,0 +1,40 @@
+# CI de la plateforme symInitializer : qualité, tests, audit. Les projets générés ont leur propre CI.
+stages: [qualite, tests, audit]
+
+default:
+  image: php:8.5-cli
+  cache:
+    key:
+      files: [composer.lock]
+    paths: [.composer-cache/]
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git unzip libicu-dev libsqlite3-dev > /dev/null
+    - docker-php-ext-install -j"$(nproc)" intl pdo_sqlite > /dev/null
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer > /dev/null
+    - export COMPOSER_CACHE_DIR="$CI_PROJECT_DIR/.composer-cache"
+    - composer install --no-interaction --no-progress --prefer-dist
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"
+
+qualite:
+  stage: qualite
+  script:
+    - composer lint
+
+tests:
+  stage: tests
+  parallel:
+    matrix:
+      - PHP_VERSION: ['8.4', '8.5']
+  image: php:${PHP_VERSION}-cli
+  script:
+    - git config --global user.name "CI" && git config --global user.email "ci@example.invalid" && git config --global init.defaultBranch master
+    - composer test
+
+audit:
+  stage: audit
+  script:
+    - composer audit --locked --no-interaction

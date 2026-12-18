@@ -1,0 +1,17 @@
+# Liste de repli des branches Symfony stables et maintenues, utilisée lorsque
+# https://symfony.com/releases.json est injoignable (et toujours en test).
+# Source unique côté plateforme : mettre à jour à chaque nouvelle branche (voir docs/guides/versions-symfony.md).
+# eom = fin de maintenance (corrections de bugs, ou de sécurité si security_only).
+parameters:
+    symi.symfony_releases.url: 'https://symfony.com/releases'
+    symi.symfony_releases.ttl: 86400
+    symi.symfony_releases.fallback:
+        - { version: '8.2', lts: false, eom: '07/2027', min_php: '8.4.0' }
+        - { version: '8.1', lts: false, eom: '01/2027', min_php: '8.4.0' }
+        - { version: '7.4', lts: true, eom: '11/2028', min_php: '8.2.0' }
+        - { version: '6.4', lts: true, eom: '11/2027', min_php: '8.1.0', security_only: true }
+
+when@test:
+    parameters:
+        # Jamais d'appel réseau en test : la liste de repli fait foi.
+        symi.symfony_releases.url: ''

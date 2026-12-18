@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block title %}Catalogue des starters{% endblock %}
+{% block body %}
+    <header class="page-header">
+        <div>
+            <div class="eyebrow">Catalogue</div>
+            <h1>Starters</h1>
+            <p>Des socles de projet maintenus, versionnés et testés. Consultation libre ; la génération nécessite un compte.</p>
+        </div>
+    </header>
+    <div class="grid grid-2">
+        {% for starter in starters %}
+            {{ include('catalog/_card.html.twig') }}
+        {% endfor %}
+    </div>
+{% endblock %}

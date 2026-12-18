@@ -1,0 +1,4 @@
+when@dev:
+    debug:
+        # Pour envoyer les dump() vers « php bin/console server:dump » :
+        # dump_destination: "tcp://%env(VAR_DUMPER_SERVER)%"

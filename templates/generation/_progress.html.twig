@@ -1,0 +1,78 @@
+{% import '_ui.html.twig' as ui %}
+{% set status = generation.status.value %}
+{# Le cadre n'a pas d'attribut src (Turbo refuse un cadre dont la réponse pointe sur elle-même) :
+   c'est le contrôleur « poll », recréé à chaque réponse, qui recharge le cadre tant que la génération est active. #}
+<turbo-frame id="generation-progress">
+<div data-controller="poll" data-poll-url-value="{{ path('generation_progress', {id: generation.id}) }}" data-poll-active-value="{{ generation.status.active ? 'true' : 'false' }}">
+    <div class="card stack">
+        <div class="spread">
+            <div class="status-hero">
+                <span class="status-icon {{ status == 'succeeded' ? 'is-success' : (status == 'failed' ? 'is-failed') }}">
+                    {% if generation.status.active %}<span class="spinner" aria-hidden="true"></span>{% elseif status == 'succeeded' %}{{ ui.icon('check', 'icon-lg') }}{% else %}{{ ui.icon('x', 'icon-lg') }}{% endif %}
+                </span>
+                <div>
+                    <div class="row" style="gap: 8px"><h2 style="font-size: var(--text-lg)">{{ generation.status.label }}</h2>{{ ui.status(generation.status) }}</div>
+                    <p class="xsmall muted" style="margin-top: 2px">{% if generation.status.active %}Actualisation automatique toutes les 2 secondes…{% elseif generation.finishedAt %}Terminée le {{ generation.finishedAt|date('d/m/Y à H:i') }}{% endif %}</p>
+                </div>
+            </div>
+            <span class="pct" data-status="{{ status }}">{{ generation.progress }} %</span>
+        </div>
+        <div class="progress {{ generation.status.active ? 'is-active' : (status == 'succeeded' ? 'is-success' : (status == 'failed' ? 'is-failed')) }}" role="progressbar" aria-label="Progression" aria-valuenow="{{ generation.progress }}" aria-valuemin="0" aria-valuemax="100"><div style="width: {{ generation.progress }}%"></div></div>
+        <ol class="timeline" style="margin-top: 8px">
+            {% for s in generation.steps %}
+                <li class="state-{{ s.state }}">
+                    <span class="marker" aria-hidden="true">
+                        {%- if s.state == 'running' %}<span class="spinner"></span>
+                        {%- elseif s.state in ['done'] %}{{ ui.icon('check') }}
+                        {%- elseif s.state == 'warning' %}{{ ui.icon('alert') }}
+                        {%- elseif s.state == 'failed' %}{{ ui.icon('x') }}
+                        {%- elseif s.state == 'skipped' %}{{ ui.icon('minus') }}
+                        {%- else %}<span class="xsmall">{{ loop.index }}</span>{% endif -%}
+                    </span>
+                    <div>
+                        <div class="title">{{ s.label }}<span class="sr-only"> — {{ s.state }}</span></div>
+                        {% if s.message %}<div class="msg">{{ s.message }}</div>{% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ol>
+    </div>
+
+    {% if status == 'failed' %}
+        <div class="card stack" style="margin-top: 20px">
+            {{ ui.alert('danger', generation.error) }}
+            <form method="post" action="{{ path('generation_retry', {id: generation.id}) }}" data-turbo-frame="_top">
+                <input type="hidden" name="_token" value="{{ csrf_token('generation-retry-' ~ generation.id) }}">
+                <button class="btn" type="submit">{{ ui.icon('refresh') }}Relancer la génération</button>
+            </form>
+        </div>
+    {% endif %}
+
+    {% if status == 'succeeded' %}
+        <div class="card result-card stack" style="margin-top: 20px">
+            <div class="row" style="gap: 12px">
+                <span class="status-icon is-success">{{ ui.icon('sparkles', 'icon-lg') }}</span>
+                <div><h2 style="font-size: var(--text-lg)">Votre projet est prêt</h2><p class="small muted">Projet <span data-starter-name>{{ starter_name(generation.request.starterId, generation.request.starterVersion, generation.request.options) }}</span> : téléchargez-le et commencez à coder sur <code>develop</code>.</p></div>
+            </div>
+            {% for project in generation.projects %}
+                <div class="stack-sm">
+                    <div class="spread">
+                        <span class="strong mono">{{ project.name }}</span>
+                        <div class="row" style="gap: 8px">
+                            {% if project.web_url %}<a class="btn btn-secondary btn-sm" href="{{ project.web_url }}" target="_blank" rel="noopener">{{ ui.icon('external') }}Ouvrir le dépôt</a>{% endif %}
+                            <a class="btn btn-sm" data-turbo="false" href="{{ path('generation_download', {id: generation.id, project: project.name}) }}">{{ ui.icon('download') }}Télécharger (.zip)</a>
+                        </div>
+                    </div>
+                    <div data-controller="copy" style="position: relative">
+<pre data-copy-target="source" style="padding-top: 44px"><span class="p">$</span> unzip {{ project.name }}.zip && cd {{ project.name }}
+<span class="p">$</span> git switch develop
+<span class="p">$</span> git switch -c feature/ma-fonctionnalite  <span class="c"># reste locale</span></pre>
+                        <button type="button" class="btn btn-ghost btn-sm" style="position: absolute; top: 8px; right: 8px; color: #a9b3d6" data-action="copy#copy">{{ ui.icon('file') }}<span data-copy-target="label">Copier</span></button>
+                    </div>
+                </div>
+            {% endfor %}
+            <div class="fingerprint" title="Empreinte de reproductibilité">{{ ui.icon('fingerprint', 'icon-sm') }}<span>{{ generation.fingerprint }}</span></div>
+        </div>
+    {% endif %}
+</div>
+</turbo-frame>

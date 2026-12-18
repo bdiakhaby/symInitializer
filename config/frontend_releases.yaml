@@ -1,0 +1,17 @@
+# Liste de repli des versions majeures maintenues des frameworks frontend, utilisée lorsque
+# https://endoflife.date/api/<framework>.json est injoignable (et toujours en test).
+# À mettre à jour à chaque nouvelle version majeure (voir docs/guides/versions-symfony.md).
+# eom = fin de maintenance ; lts_only = plus que des correctifs de sécurité (support long terme).
+parameters:
+    symi.frontend_releases.url: 'https://endoflife.date/api'
+    symi.frontend_releases.ttl: 86400
+    symi.frontend_releases.fallback:
+        angular:
+            - { version: '22', eom: '06/2028' }
+            - { version: '21', eom: '06/2027', lts_only: true }
+        react:
+            - { version: '19', eom: null }
+
+when@test:
+    parameters:
+        symi.frontend_releases.url: ''

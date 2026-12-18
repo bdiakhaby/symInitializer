@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+{% block title %}Action impossible{% endblock %}
+{% block body %}
+    <h1>Action impossible</h1>
+    <p class="flash flash-error">{{ message }}</p>
+    <p><a href="{{ path('home') }}">Retour à l'accueil</a></p>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+{% import '_ui.html.twig' as ui %}
+{% block title %}Administration{% endblock %}
+{% block body %}
+    <header class="page-header">
+        <div>
+            <div class="eyebrow">Administration</div>
+            <h1>Utilisateurs</h1>
+            <p>{{ users|length }} compte(s). Désactiver un compte bloque sa connexion sans supprimer ses données.</p>
+        </div>
+    </header>
+    <div class="card card-flush">
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Utilisateur</th><th class="hide-sm">Rôle</th><th class="hide-sm">Inscription</th><th>État</th><th></th></tr></thead>
+                <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td><div class="row" style="gap: 10px; flex-wrap: nowrap"><span class="avatar">{{ user.email|slice(0, 2) }}</span><span class="primary break">{{ user.email }}</span></div></td>
+                        <td class="hide-sm">{% if user.admin %}<span class="badge badge-accent">Administrateur</span>{% else %}<span class="muted">Développeur</span>{% endif %}</td>
+                        <td class="hide-sm muted">{{ user.registeredAt|date('d/m/Y H:i') }}</td>
+                        <td>{% if user.enabled %}<span class="badge badge-success badge-dot">actif</span>{% else %}<span class="badge badge-danger badge-dot">désactivé</span>{% endif %}</td>
+                        <td style="text-align: right">
+                            <form method="post" action="{{ path('identity_admin_user_enabled', {id: user.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('user-enabled-' ~ user.id) }}">
+                                <input type="hidden" name="enabled" value="{{ user.enabled ? '0' : '1' }}">
+                                <button class="btn {{ user.enabled ? 'btn-ghost' : 'btn-secondary' }} btn-sm" type="submit">{{ user.enabled ? 'Désactiver' : 'Réactiver' }}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <section class="section">
+        <div class="section-title"><h2>Journal d'audit</h2><span class="xsmall subtle">50 dernières actions sensibles</span></div>
+        <div class="card card-flush">
+            {% if audit is empty %}
+                {{ ui.empty('activity', 'Aucune entrée', 'Les actions sensibles (connexions Git, générations, administration) apparaîtront ici.') }}
+            {% else %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Date</th><th>Action</th><th class="hide-sm">Utilisateur</th><th class="hide-sm">Contexte</th></tr></thead>
+                        <tbody>
+                        {% for entry in audit %}
+                            <tr><td class="muted" style="white-space: nowrap">{{ entry.occurredAt|date('d/m/Y H:i:s') }}</td><td class="primary">{{ entry.action }}</td><td class="mono xsmall hide-sm">{{ entry.userId ?? '—' }}</td><td class="mono xsmall muted hide-sm break">{{ entry.context|json_encode }}</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,158 @@
+# Manifeste du starter (ADR-0004). Cette version est immuable une fois publiée.
+id: symfony-api-spa
+version: 1.0.0
+released_at: '2026-12-17T00:00:00+00:00'
+maintained: true
+name: Symfony API + Angular ou React
+# Nom affiché une fois le frontend choisi (récapitulatif, suivi, résultat, historique).
+display_name:
+  by_option: frontend
+  names: {angular: 'Symfony API + Angular', react: 'Symfony API + React'}
+summary: API REST Symfony indépendante et application monopage Angular ou React.
+description: |
+  Backend Symfony exposant une API REST versionnée et documentée (OpenAPI), organisé en architecture hexagonale,
+  et frontend monopage Angular ou React, indépendants techniquement. Authentification par jeton, erreurs normalisées
+  (problem+json), tests unitaires, d'intégration, d'API et end-to-end, Docker ou
+  installation locale, PostgreSQL ou MySQL, monodépôt ou dépôts séparés, CI/CD GitLab et GitHub.
+architecture: Backend hexagonal (Domain / Application / Infrastructure / Presentation) + SPA par fonctionnalités
+technologies:
+  - PHP 8.4 / 8.5
+  - Symfony 8.2 — API REST, version au choix
+  - Doctrine ORM 3 + Migrations
+  - OpenAPI 3 — NelmioApiDocBundle, Swagger UI
+  - Angular ou React — version au choix
+  - PostgreSQL 17 ou MySQL 8.4
+  - PHPUnit, Vitest, Playwright
+  - Docker Compose
+features:
+  - "API REST versionnée /api/v1, documentée en OpenAPI (Swagger UI : /api/doc)"
+  - Authentification par jeton Bearer, limitation des tentatives
+  - "Erreurs normalisées application/problem+json (RFC 9457)"
+  - DTO validés en entrée (MapRequestPayload), aucune logique métier fournie
+  - "Socle technique sans code de démonstration : authentification, santé, arborescence hexagonale prête"
+  - "Angular : standalone components, lazy loading, guards, interceptors, formulaires réactifs, signals"
+  - "React : React Router (routes chargées à la demande), TanStack Query, garde de route"
+  - Tests unitaires, intégration, API et end-to-end (Playwright)
+  - Monodépôt ou dépôts séparés (backend / frontend)
+  - Docker (PHP-FPM, nginx, base, Node) ou installation locale
+  - CI/CD GitHub Actions et GitLab CI
+  - "Hook pre-push : seules develop et master sont publiées"
+
+options:
+  frontend:
+    label: Framework frontend
+    group: essential
+    choices: {angular: 'Angular', react: 'React'}
+    default: angular
+  angular_version:
+    label: Version d'Angular
+    group: essential
+    releases: angular
+    visible_when: {frontend: angular}
+    help: Versions maintenues testées avec ce starter ; la plus récente est présélectionnée.
+    # Testées : génération + installation + tests (unitaires, e2e) + build + lint.
+    # Angular 22 non déclarée : exige Node >= 24.15, non vérifiable sur la machine de référence (Node 24.12).
+    choices: {'21': 'Angular 21'}
+    default: '21'
+  react_version:
+    label: Version de React
+    group: essential
+    releases: react
+    visible_when: {frontend: react}
+    help: Versions maintenues testées avec ce starter ; la plus récente est présélectionnée.
+    choices: {'19': 'React 19'}
+    default: '19'
+  layout:
+    label: Organisation des dépôts
+    help: Dépôts séparés = un dépôt backend et un dépôt frontend, avec leurs propres pipelines.
+    choices: {monorepo: 'Monodépôt (backend + frontend)', separate: 'Dépôts séparés (backend, frontend)'}
+    default: monorepo
+  php_version:
+    label: Version PHP
+    choices: {'8.4': 'PHP 8.4', '8.5': 'PHP 8.5'}
+    default: '8.4'
+  symfony_version:
+    label: Version Symfony
+    group: essential
+    releases: symfony
+    help: Seules les versions encore maintenues sont proposées ; la dernière stable est présélectionnée.
+    choices: {'8.2': 'Symfony 8.2', '8.1': 'Symfony 8.1', '7.4': 'Symfony 7.4 LTS'}
+    default: '8.2'
+  database:
+    label: Base de données
+    choices: {postgresql: PostgreSQL 17, mysql: MySQL 8.4}
+    default: postgresql
+  containerization:
+    label: Conteneurisation
+    choices: {docker: 'Docker + Docker Compose', none: 'Sans Docker (installation locale)'}
+    default: docker
+  quality:
+    label: Configuration des tests et de la qualité
+    help: Les tests unitaires, d'API et end-to-end sont toujours inclus.
+    choices: {full: 'Tests + analyse statique et style (PHPStan, PHP-CS-Fixer, ESLint)', minimal: 'Tests uniquement'}
+    default: full
+  ci:
+    label: Configuration CI/CD
+    choices: {both: 'GitHub Actions et GitLab CI', github: 'GitHub Actions', gitlab: 'GitLab CI', none: 'Aucune'}
+    default: both
+
+constraints: []
+
+files:
+  # Frontend retenu uniquement (frontend-common/ : fichiers partagés par Angular et React).
+  - {path: 'frontend-angular/**', include_when: {frontend: angular}}
+  - {path: 'frontend-react/**', include_when: {frontend: react}}
+  # Fichiers propres au monodépôt (racine).
+  - {path: '.githooks/**', include_when: {layout: monorepo}}
+  - {path: 'bin/**', include_when: {layout: monorepo}}
+  - {path: 'docs/**', include_when: {layout: monorepo}}
+  - {path: 'Makefile.tpl', include_when: {layout: monorepo}}
+  - {path: '.gitignore', include_when: {layout: monorepo}}
+  - {path: '.editorconfig', include_when: {layout: monorepo}}
+  - {path: 'compose.yaml.tpl', include_when: {layout: monorepo, containerization: docker}}
+  - {path: '.github/**', include_when: {layout: monorepo, ci: [github, both]}}
+  - {path: '.gitlab-ci.yml.tpl', include_when: {layout: monorepo, ci: [gitlab, both]}}
+  # Fichiers propres aux dépôts séparés (racine de chaque dépôt).
+  - {path: 'backend/.githooks/**', include_when: {layout: separate}}
+  - {path: 'backend/bin/git-setup', include_when: {layout: separate}}
+  - {path: 'backend/bin/sync', include_when: {layout: separate}}
+  - {path: 'backend/.github/**', include_when: {layout: separate, ci: [github, both]}}
+  - {path: 'backend/.gitlab-ci.yml.tpl', include_when: {layout: separate, ci: [gitlab, both]}}
+  - {path: 'backend/Makefile.tpl', include_when: {layout: separate}}
+  - {path: 'backend/docs/**', include_when: {layout: separate}}
+  - {path: 'backend/.editorconfig', include_when: {layout: separate}}
+  - {path: 'frontend-common/.githooks/**', include_when: {layout: separate}}
+  - {path: 'frontend-common/bin/**', include_when: {layout: separate}}
+  - {path: 'frontend-common/.github/**', include_when: {layout: separate, ci: [github, both]}}
+  - {path: 'frontend-common/.gitlab-ci.yml.tpl', include_when: {layout: separate, ci: [gitlab, both]}}
+  - {path: 'frontend-common/docs/**', include_when: {layout: separate}}
+  - {path: 'frontend-common/Makefile.tpl', include_when: {layout: separate}}
+  - {path: 'frontend-common/.editorconfig', include_when: {layout: separate}}
+  # Conteneurisation et qualité.
+  - {path: 'backend/Dockerfile.tpl', include_when: {containerization: docker}}
+  - {path: 'backend/compose.yaml.tpl', include_when: {layout: separate, containerization: docker}}
+  - {path: 'backend/.dockerignore', include_when: {containerization: docker}}
+  - {path: 'backend/docker/**', include_when: {containerization: docker}}
+  - {path: 'backend/docker/mysql/**', include_when: {database: mysql}}
+  - {path: 'backend/phpstan.dist.neon', include_when: {quality: full}}
+  - {path: 'backend/.php-cs-fixer.dist.php', include_when: {quality: full}}
+  - {path: 'backend/tests/object-manager.php', include_when: {quality: full}}
+  - {path: 'frontend-common/Dockerfile.tpl', include_when: {containerization: docker}}
+  - {path: 'frontend-common/compose.yaml.tpl', include_when: {layout: separate, containerization: docker}}
+  - {path: 'frontend-common/docker/**', include_when: {containerization: docker}}
+  - {path: 'frontend-common/.dockerignore', include_when: {containerization: docker}}
+  - {path: 'frontend-*/eslint.config.js', include_when: {quality: full}}
+  - {path: 'frontend-*/.prettierrc', include_when: {quality: full}}
+
+moves:
+  - {from: 'frontend-common/', to: 'frontend/', when: {}}
+  - {from: 'frontend-angular/', to: 'frontend/', when: {frontend: angular}}
+  - {from: 'frontend-react/', to: 'frontend/', when: {frontend: react}}
+
+splits:
+  - when: {layout: separate}
+    projects: {backend: 'backend/', frontend: 'frontend/'}
+
+required_files:
+  - README.md
+  - .githooks/pre-push

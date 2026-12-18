@@ -1,0 +1,26 @@
+# Compilation
+/dist
+/tmp
+/out-tsc
+
+# Dépendances
+/node_modules
+npm-debug.log
+
+# Outils
+/.angular/cache
+/coverage
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+
+# Environnement local (jamais versionné)
+.env.local
+
+# Éditeurs et système
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

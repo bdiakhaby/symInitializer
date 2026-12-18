@@ -1,0 +1,21 @@
+{% import '_ui.html.twig' as ui %}
+{% if generations is empty %}
+    {{ ui.empty('folder', 'Aucun projet généré', 'Choisissez un starter : votre premier projet est prêt en quelques clics.', 'Nouveau projet', path('catalog_index')) }}
+{% else %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Projet</th><th class="hide-sm">Starter</th><th class="hide-sm">Publication</th><th>Statut</th><th class="hide-sm">Date</th></tr></thead>
+            <tbody>
+            {% for g in generations %}
+                <tr>
+                    <td><a class="primary mono" href="{{ path('generation_show', {id: g.id}) }}">{{ g.request.project.package }}</a></td>
+                    <td class="hide-sm muted"><span data-starter-name>{{ starter_name(g.request.starterId, g.request.starterVersion, g.request.options) }}</span> <span class="subtle">v{{ g.request.starterVersion }}</span></td>
+                    <td class="hide-sm">{% if g.request.commitMode.value == 'remote' %}<span class="badge">{{ ui.icon('cloud', 'icon-sm') }}{{ g.request.remote.provider|capitalize }}</span>{% else %}<span class="badge">{{ ui.icon('download', 'icon-sm') }}Archive</span>{% endif %}</td>
+                    <td>{{ ui.status(g.status) }}</td>
+                    <td class="hide-sm muted">{{ g.requestedAt|date('d/m/Y H:i') }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

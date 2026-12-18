@@ -1,0 +1,29 @@
+name: Proposer une fonctionnalité
+description: Une idée d'amélioration, un nouveau starter, une nouvelle option.
+title: "[Idée] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Besoin
+      description: Quel problème voulez-vous résoudre, et pour qui ?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+      description: Comment l'imaginez-vous dans la plateforme ou dans le projet généré ?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: Je souhaite proposer une Pull Request pour cette fonctionnalité.

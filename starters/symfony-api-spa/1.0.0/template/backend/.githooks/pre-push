@@ -1,0 +1,63 @@
+#!/bin/sh
+# -----------------------------------------------------------------------------
+# Règle de publication (générée par symInitializer, cf. docs/technique.md) :
+#   - seules les branches develop et master peuvent être poussées ;
+#   - feature/*, fix/*, hotfix/*, bugfix/* et toute autre branche restent locales ;
+#   - suppression de develop/master et réécriture d'historique (force-push) refusées ;
+#   - tags de version « vX.Y.Z » autorisés (publication des releases).
+# Chaque décision est journalisée dans .git/symi/sync.log.
+# -----------------------------------------------------------------------------
+remote="$1"
+git_dir="$(git rev-parse --git-dir)"
+mkdir -p "$git_dir/symi"
+log="$git_dir/symi/sync.log"
+status=0
+
+# Vrai si l'identifiant ne contient que des zéros (ref absente, SHA-1 ou SHA-256).
+is_null() { case "$1" in *[!0]*) return 1 ;; *) return 0 ;; esac; }
+
+journal() {
+    printf '%s %s %s -> %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" "$remote" >> "$log"
+}
+
+refuse() {
+    journal "REFUSE" "$1"
+    printf '\033[31m✗ push refusé\033[0m : %s\n' "$2" >&2
+    status=1
+}
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ -z "$remote_ref" ] && continue
+    case "$remote_ref" in
+        refs/heads/develop|refs/heads/master)
+            branch="${remote_ref#refs/heads/}"
+            if is_null "$local_sha"; then
+                refuse "$remote_ref" "suppression de la branche distante $branch interdite."
+                continue
+            fi
+            if ! is_null "$remote_sha"; then
+                if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+                    refuse "$remote_ref" "l'état distant de $branch est inconnu localement : faites « git fetch » puis intégrez les changements (git pull --ff-only ou merge)."
+                    continue
+                fi
+                if ! git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+                    refuse "$remote_ref" "réécriture de l'historique de $branch refusée (force-push) : intégrez d'abord les commits distants."
+                    continue
+                fi
+            fi
+            journal "ACCEPTE" "$remote_ref $local_sha"
+            ;;
+        refs/tags/v[0-9]*)
+            if is_null "$local_sha"; then
+                refuse "$remote_ref" "suppression de tag distant interdite."
+                continue
+            fi
+            journal "ACCEPTE" "$remote_ref $local_sha"
+            ;;
+        *)
+            refuse "$remote_ref" "« ${remote_ref#refs/heads/} » est une branche de travail : elle reste locale. Seules develop et master sont publiées (fusionnez-la dans develop)."
+            ;;
+    esac
+done
+
+exit $status
